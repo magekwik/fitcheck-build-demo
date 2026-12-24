@@ -1,0 +1,54 @@
+# FitCheck build check: installs this store on an empty database, compiles it, deploys static
+# content and loads three pages, on the stack for Mage-OS 4.2.0 (Magento 2.4.9).
+# Versions: PHP 8.5 (matrix), MariaDB 12.3 (matrix), OpenSearch 3 (matrix).
+# "production" means .magekwik-fitcheck.yml declares it; "matrix" is the newest Adobe supports.
+# Written by `fitcheck init --build`. Docs: https://github.com/magekwik/fitcheck/blob/main/docs/build.md
+name: Magento build
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Install, compile and load pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      db:
+        image: mariadb:12.3
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: magento
+          MARIADB_USER: magento
+          MARIADB_PASSWORD: magento
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=20
+      search:
+        image: opensearchproject/opensearch:3.10.1
+        env:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: 'true'
+          DISABLE_INSTALL_DEMO_CONFIG: 'true'
+          OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+        ports: ['9200:9200']
+        options: >-
+          --health-cmd="curl -fs http://localhost:9200/_cluster/health || exit 1"
+          --health-interval=10s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath, gd, intl, pdo_mysql, soap, sockets, xsl, zip
+          tools: composer:2.10
+          coverage: none
+      - name: Build check
+        env:
+          DB_HOST: 127.0.0.1
+          SEARCH_HOST: 127.0.0.1
+          # Keys for repo.magento.com, as JSON: {"http-basic": {"repo.magento.com": {"username": "<public key>", "password": "<private key>"}}}
+          COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+        run: sh ci/fitcheck-build.sh

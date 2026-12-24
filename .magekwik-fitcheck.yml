@@ -1,0 +1,24 @@
+# MageKwik FitCheck configuration, written by magekwik-fitcheck init. All keys are optional.
+# Reference: https://github.com/magekwik/fitcheck#configuration
+
+fail-on: blocked          # blocked | review | never
+
+# What production runs, when the infra is not in this repo. Without it, a store
+# whose stack cannot be found is Review, never Safe.
+# environments:
+  # What production runs. Fill this in (or run init in a terminal to be asked):
+  # until it is, the tool judges the store by the stack it can see.
+  # production:
+  #   php: "8.3"
+  #   mariadb: "10.11"
+  #   opensearch: "2.19"
+
+# Silence a finding, with a reason (required) and an optional expiry date:
+# ignore:
+#   - check: MK001
+#     service: nginx
+#     reason: "Served by the hosting provider"
+#     until: "2027-03-01"
+
+# paths:
+#   exclude: ["dev/**"]

@@ -1,0 +1,15 @@
+# MageKwik FitCheck: checks every pull request against Adobe's compatibility matrix for your Magento version.
+# Docs: https://github.com/magekwik/fitcheck/blob/main/wrappers/github/README.md
+name: MageKwik FitCheck
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  fitcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: magekwik/fitcheck@v1
+        with:
+          fail-on: blocked
